@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta property="og:title" content="PLENGER RnG" />
+  <meta property="og:description" content="Game roll kartu PLENGER berbagai rarity — bisa kamu dapatkan semuannya?" />
+  <meta property="og:image" content="https://rakhafr.github.io/PlengerRnG/ui/icon-game2.jpg" />
+  <meta property="og:url" content="https://rakhafr.github.io/PlengerRnG/" />
+  <meta property="og:type" content="website" />
+  <title>PLENGER RnG — UPD-2.0</title>
+  <link rel="icon" type="image/png" href="ui/icon-game2.jpg">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="fullscreen-prismatic hidden"></div>
+  <div class="fullscreen-secret hidden"></div>
+  <div class="fullscreen-edits hidden"></div>
+
+
+  <!-- Background bintang jatuh (menggantikan bg-video) -->
+  <div class="bg-stars" id="bgStars"></div>
+  <div class="bg-night" id="bgNight"></div>
+  <div id="rarityAnimation" class="rarity-anim hidden">
+    <div class="rarity-bg"></div>
+    <img src="ui/star.png" alt="Star" class="rarity-star" />
+  </div>
+
+  <!-- LOADING SCREEN -->
+  <div id="loadingScreen" class="overlay show">
+    <div class="card">
+      <div class="loader">
+        <p>Loading:</p>
+        <div class="words">
+          <span class="word">Assets</span>
+          <span class="word">Assets</span>
+          <span class="word">Mechanic</span>
+          <span class="word">Switches</span>
+          <span class="word">Cards</span>
+          <span class="word">Buttons</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <audio id="rollSfx" src="sound/spinning-reel.mp3" preload="auto"></audio>
+  <audio id="resultSfx" src="sound/cengkrink.mp3" preload="auto"></audio>
+  <audio id="coinSfx" src="sound/coin.mp3" preload="auto"></audio>
+  <audio id="errorSfx" src="sound/error.mp3" preload="auto"></audio>
+  <audio id="gachaMusic" src="sound/gacha-music.mp3" preload="auto"></audio>
+
+  <!-- Prismatic -->
+  <video id="prismaticVideo" class="rarity-video hidden desktop-only" playsinline muted>
+    <source src="video/prismatic.mp4" type="video/mp4">
+  </video>
+  <video id="prismaticVideoMobile" class="rarity-video hidden mobile-only" playsinline muted>
+    <source src="video/prismatic-vert.mp4" type="video/mp4">
+  </video>
+
+  <!-- Secret -->
+  <video id="secretVideo" class="rarity-video hidden desktop-only" playsinline muted>
+    <source src="video/secret.mp4" type="video/mp4">
+  </video>
+  <video id="secretVideoMobile" class="rarity-video hidden mobile-only" playsinline muted>
+    <source src="video/secret-vert.mp4" type="video/mp4">
+  </video>
+
+  <!-- EdiTz rarity video & audio -->
+  <video id="editsVideo" class="rarity-video hidden desktop-only" playsinline muted>
+    <source src="video/edits.mp4" type="video/mp4">
+  </video>
+  <video id="editsVideoMobile" class="rarity-video hidden mobile-only" playsinline muted>
+    <source src="video/edits-vert.mp4" type="video/mp4">
+  </video>
+
+
+  <audio id="prismaticSfx" src="sound/prismatic-anim.mp3" preload="auto"></audio>
+  <audio id="secretSfx" src="sound/secret-anim.mp3" preload="auto"></audio>
+  <audio id="editsSfx" src="sound/edits-anim.mp3" preload="auto"></audio>
+
+  <div id="toast-container"></div>
+
+  <!-- Sidebar Atas Kiri -->
+  <div class="sidebar-top-left" id="topSidebar" style="display: none;">
+    <!-- Profile Card — expanded, paling atas -->
+    <button class="side-btn side-btn-profile" onclick="openProfile()">
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <!-- Banner background layer -->
+      <div class="side-profile-banner-bg" id="sideProfileBannerBg"></div>
+      <!-- Content row -->
+      <div class="side-profile-content">
+        <div class="side-profile-avatar" id="sideProfileAvatar">
+          <img id="sideProfileImg" src="ui/user.png" alt="Profile" class="side-profile-img">
+          <div class="side-profile-frame" id="sideProfileFrame"></div>
+        </div>
+        <div class="side-profile-info">
+          <span class="side-profile-name" id="sideProfileLabel">Guest</span>
+          <span class="side-profile-level" id="sideProfileLevel">Lv. 1</span>
+        </div>
+      </div>
+    </button>
+
+    <button class="side-btn" onclick="openDailyReward()">
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <img loading="lazy" src="ui/daily.png" alt="Shop" class="side-icon">
+      <span class="side-label">Hadiah</span>
+      <div id="rewardIndicator" class="reward-indicator hidden">!</div>
+    </button>
+    <button class="side-btn" onclick="openQuestOverlay()">
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <img loading="lazy" src="ui/quest.png" alt="Quest" class="side-icon">
+      <span class="side-label">Quest</span>
+      <div id="questIndicator" class="quest-indicator hidden">!</div>
+    </button>
+
+    <button class="side-btn" onclick="openStore()">
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <img loading="lazy" src="ui/shop.png" alt="Shop" class="side-icon">
+      <span class="side-label">Store</span>
+    </button>
+    <button class="side-btn" onclick="openPotionInventory()">
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <img loading="lazy" src="ui/inventory.png" alt="Inventory" class="side-icon">
+      <span class="side-label">Inventory</span>
+    </button>
+    <button class="side-btn" onclick="openUpdateLog()">
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      <img loading="lazy" src="ui/update.png" alt="Update" class="side-icon">
+      <span class="side-label">Update Log</span>
+      <div id="updateIndicator" class="reward-indicator hidden">!</div>
+    </button>
+  </div>
+
+
+  <section class="lobby" id="lobby">
+    <div class="splash-bg-fx">
+      <div class="splash-orb splash-orb-1"></div>
+      <div class="splash-orb splash-orb-2"></div>
+      <div class="splash-orb splash-orb-3"></div>
+      <div class="splash-grid"></div>
+    </div>
+
+    <!-- Main panel -->
+    <div class="panel splash-panel">
+      <div class="splash-logo-wrap">
+        <div class="splash-logo-fx"></div>
+        <h1 class="splash-title">PLENGER<span class="splash-title-rng"> RnG</span></h1>
+      </div>
+      <div class="splash-version-wrap">
+        <span class="splash-ver-icon">🎴</span>
+        <span class="splash-version">UPDATE 2.0</span>
+        <span class="splash-ver-icon">🎲</span>
+      </div>
+      <button onclick="startGame()" class="splash-start-btn">
+        <span class="splash-btn-glow"></span>
+        <span class="splash-btn-label">Mulai</span>
+      </button>
+      <!-- Row bawah: Other Games + Donate -->
+      <div class="splash-secondary-btns">
+        <button class="splash-sec-btn splash-other-btn" onclick="openOtherGames()">
+          🎮 Other Games
+        </button>
+        <a href="https://lynk.id/bangriyadi/s/z6l332ojeqrg" target="_blank" class="splash-sec-btn splash-donate-btn">
+          ❤️ Donate
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- OTHER GAMES OVERLAY -->
+  <div id="otherGamesOverlay">
+    <div class="og-bg" id="ogBg"></div>
+    <div class="og-topbar">
+      <span class="og-topbar-title">🎮 Other Games</span>
+      <button class="og-close-btn" id="ogCloseBtn">✕</button>
+    </div>
+    <div class="og-main">
+      <button class="og-arrow" id="ogPrevBtn">&#8249;</button>
+      <div class="og-track-wrap">
+        <div class="og-track" id="ogTrack"></div>
+      </div>
+      <button class="og-arrow" id="ogNextBtn">&#8250;</button>
+    </div>
+    <div class="og-info">
+      <div class="og-info-left">
+        <div class="og-info-game-title" id="ogInfoTitle"></div>
+        <div class="og-info-desc" id="ogInfoDesc"></div>
+        <span class="og-info-tag" id="ogInfoTag"></span>
+      </div>
+      <button class="og-visit-btn" id="ogVisitBtn">🔗 Visit Game</button>
+    </div>
+    <div class="og-dots" id="ogDots"></div>
+  </div>
+
+  <section class="game hidden" id="game">
+    <div class="coin-bar">
+      <span class="corner-tr"></span><span class="corner-bl"></span>
+      🪙 <span id="coinAmount">0</span> Coins
+    </div>
+    <div id="potionCounter"></div>
+    <div class="rng-wrap" id="rngWrap">
+      <div id="rollingText" class="rolling-text" style="display:none;"></div>
+      <div class="rng-frame" id="rngFrame">
+        <img id="rngImage" src="" alt="" />
+      </div>
+      <div class="rng-text" id="rngText"></div>
+      <div id="rngBadge" class="badge" style="background:var(--g-common)">Common</div>
+      <div id="rngNumber" class="number-text"></div>
+    </div>
+
+
+    <div class="hud">
+      <div class="pill pill-left" onclick="toggleAutoRoll()"><span class="corner-tr"></span><span
+          class="corner-bl"></span>Gulir Otomatis: MATI <span class="sub">Bayar 10
+          Coins</span></div>
+      <div class="pill pill-center" id="rollBtn">
+        <span class="corner-tr"></span><span class="corner-bl"></span>
+        <div id="luckBadge" class="luck-badge hidden">2x LUCK</div>
+        <div class="title">Gulir</div>
+        <div class="counter"><span id="rollCounter">0</span>/10</div>
+      </div>
+      <div class="pill pill-right" onclick="openInventory()"><span class="corner-tr"></span><span
+          class="corner-bl"></span>Koleksi</div>
+    </div>
+  </section>
+
+  <!-- INVENTORY POPUP (LocalStorage) -->
+  <div class="overlay" id="inventoryOverlay" aria-hidden="true">
+    <div class="inv-modal" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+
+      <!-- ── HEADER ── -->
+      <div class="inv-header">
+        <span class="inv-title" id="invTitle">⭐ KOLEKSI</span>
+        <!-- Tab pills -->
+        <div class="inv-tab-bar">
+          <button class="inv-tab-pill active" id="itab-items" onclick="switchInvMainTab('items')">🗃️ Items</button>
+          <button class="inv-tab-pill" id="itab-potions" onclick="switchInvMainTab('potions')">🧪 Potions</button>
+        </div>
+        <div class="inv-close" id="closeInv" title="Tutup">✕</div>
+      </div>
+
+      <!-- ── ITEMS TAB ── -->
+      <div id="invTabItems">
+        <!-- SEARCH + FILTER ROW -->
+        <div class="inv-toolbar">
+          <div class="inv-search-wrap">
+            <input id="searchInput" class="inv-search-input" placeholder="Cari item..." />
+          </div>
+          <div class="inv-filter-wrap" id="chips">
+            <select id="rarityFilter" class="inv-filter-select" onchange="updateFilterFromDropdown(this)">
+              <option class="chip active" data-r="all">Filter</option>
+              <option class="chip" data-r="common">Common</option>
+              <option class="chip" data-r="uncommon">Uncommon</option>
+              <option class="chip" data-r="rare">Rare</option>
+              <option class="chip" data-r="epic">Epic</option>
+              <option class="chip" data-r="legend">Legend</option>
+              <option class="chip" data-r="mythical">Mythical</option>
+              <option class="chip" data-r="prismatic">Prismatic</option>
+              <option class="chip" data-r="secret">Secret</option>
+              <option class="chip" data-r="edits">EdiTz</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MAIN BODY: Detail Left + Grid Right -->
+        <div class="inv-body">
+          <!-- LEFT: Detail selected item -->
+          <div class="inv-detail-panel" id="invDetailPanel">
+            <div class="inv-detail-img-wrap">
+              <div class="inv-detail-img-box" id="invDetailImgBox">
+                <span class="inv-detail-placeholder">?</span>
+              </div>
+            </div>
+            <div class="inv-detail-info" id="invDetailInfo">
+              <div class="inv-detail-name" id="invDetailName">—</div>
+              <div class="inv-detail-rarity" id="invDetailRarity">—</div>
+              <div class="inv-detail-desc" id="invDetailDesc">Pilih item dari grid</div>
+            </div>
+            <div class="inv-detail-actions">
+              <button class="inv-action-btn inv-lock-btn" id="invDetailLockBtn" onclick="invDetailToggleLock()"
+                disabled>Lock</button>
+              <button class="inv-action-btn inv-sell-btn" id="invDetailSellBtn" onclick="invDetailSell()"
+                disabled>Sell</button>
+            </div>
+          </div>
+
+          <!-- DIVIDER -->
+          <div class="inv-vdivider"></div>
+
+          <!-- RIGHT: Grid -->
+          <div class="inv-grid-panel">
+            <div id="gridWrap" class="inv-grid"></div>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="inv-footer">
+          <button class="inv-footer-btn inv-sell-selected-btn" id="sellBtn">Sell Selected</button>
+          <button class="inv-footer-btn inv-sell-all-btn" id="sellAllBtn">Sell All</button>
+          <button class="inv-footer-btn inv-locked-tab-btn" id="lockedBtn">Locked Tab</button>
+          <div id="errorPopup" class="error-popup hidden">Pesan kesalahan</div>
+        </div>
+      </div>
+
+      <!-- ── POTIONS TAB ── -->
+      <div id="invTabPotions" class="hidden">
+        <div class="inv-potion-empty" id="invPotionEmpty" style="display:none">
+          <span>🧪</span>
+          <p>Tidak ada potion di inventory</p>
+        </div>
+        <div class="inv-potion-section">
+          <div class="inv-potion-section-title">🍀 Luck Potions</div>
+          <div class="inv-potion-grid" id="invPotionLuck"></div>
+        </div>
+        <div class="inv-potion-section">
+          <div class="inv-potion-section-title">⚡ Fast-Roll Potions</div>
+          <div class="inv-potion-grid" id="invPotionFast"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ STORE POPUP ═══ -->
+  <div class="overlay" id="storeOverlay">
+    <div class="store-modal">
+
+      <!-- LEFT PANEL: item detail -->
+      <div class="store-panel-left">
+        <div class="store-shop-label">SHOP</div>
+        <div class="store-shop-divider"></div>
+
+        <div class="store-detail-wrap" id="storeDetailWrap">
+          <!-- JS fills this -->
+        </div>
+      </div>
+
+      <!-- VERTICAL DIVIDER -->
+      <div class="store-vdivider"></div>
+
+      <!-- RIGHT PANEL: tabs + banner + grid -->
+      <div class="store-panel-right">
+
+        <!-- Tabs row (top-right) -->
+        <div class="store-tab-row">
+          <button class="store-tab-btn luck-tab active-store-tab" id="storeTabLuck"
+            onclick="switchStoreTab('luck')">LUCK</button>
+          <button class="store-tab-btn fast-tab" id="storeTabFast" onclick="switchStoreTab('fast')">FAST-ROLL</button>
+          <button class="store-tab-btn cosmetic-tab" id="storeTabCosmetic"
+            onclick="switchStoreTab('cosmetic')">KOSMETIK</button>
+          <div class="close-x store-close-x" onclick="closeStore()">✕</div>
+        </div>
+
+        <!-- LIMITED banner (luck only) -->
+        <div class="store-limited-banner" id="storeBanner">
+          <!-- JS fills -->
+        </div>
+
+        <!-- 2-column item grid -->
+        <div class="store-grid-2col" id="storeItemGrid">
+          <!-- JS fills -->
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Setelah overlay store dan inventory -->
+  <div class="overlay" id="updateLogOverlay">
+    <div class="modal" id="updateLogModal">
+      <!-- header -->
+      <div class="modal-header">
+        <div class="modal-title">📢 Update Announcement</div>
+        <div class="close-x" onclick="closeUpdateLog()">✕</div>
+      </div>
+
+      <!-- version list (horizontal pill tabs) -->
+      <div id="updateVersionBar"></div>
+
+      <!-- detail content -->
+      <div id="updateContent" style="flex:1 1 0; min-height:0; overflow-y:auto; padding: 16px 20px;"></div>
+    </div>
+  </div>
+
+
+  <div class="overlay" id="potionInventoryOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🧪 Potion Inventory</div>
+        <div class="close-x" onclick="closePotionInventory()">✕</div>
+      </div>
+      <div class="grid" id="potionGrid">
+        <!-- akan dirender lewat JS -->
+      </div>
+    </div>
+  </div>
+
+  <div id="activeEffectsStatus"></div>
+
+  <div id="inspectOverlay">
+    <div style="position:relative;">
+      <img id="inspectImage" src="" alt="Inspect" />
+      <button id="inspectClose" style="position:absolute; top:-10px; right:-10px; width:36px; height:36px; border:none;
+             border-radius:999px; background:#111; color:#fff; cursor:pointer;">✕</button>
+    </div>
+  </div>
+
+  <!-- EVENT BANNER (DESKTOP) -->
+  <div id="eventBanner" class="event-banner">
+    <div class="event-slider">
+      <picture>
+        <source srcset="ui/banner4-hp.jpg" media="(max-width: 784px)">
+        <source srcset="ui/banner4-tab.jpg" media="(max-width: 864px)">
+        <img loading="lazy" src="ui/banner4.jpg" alt="Event 2">
+      </picture>
+      <picture>
+        <!-- versi HP -->
+        <source srcset="ui/banner4-hp.jpg" media="(max-width: 784px)">
+        <!-- versi Tablet -->
+        <source srcset="ui/banner4-tab.jpg" media="(max-width: 864px)">
+        <!-- versi Desktop (default) -->
+        <img loading="lazy" src="ui/banner4.jpg" alt="Event 1">
+      </picture>
+
+
+      <picture>
+        <source srcset="ui/banner4-hp.jpg" media="(max-width: 784px)">
+        <source srcset="ui/banner4-tab.jpg" media="(max-width: 864px)">
+        <img loading="lazy" src="ui/banner4.jpg" alt="Event 3">
+      </picture>
+    </div>
+  </div>
+
+  <!-- Tombol Toggle -->
+  <button id="bannerToggle" class="banner-toggle right">&gt;</button>
+
+
+
+  <footer>© 2026 by <strong>Rakha FR</strong> — PLENGER RnG 🎲</footer>
+
+  <!-- DAILY REWARD POPUP -->
+  <div class="overlay" id="dailyRewardOverlay">
+    <div class="dr-modal">
+      <div class="dr-header">
+        <span class="dr-title">HADIAH HARIAN</span>
+        <div class="dr-close" onclick="closeDailyReward()">X</div>
+      </div>
+      <div class="dr-body">
+        <div class="dr-streak-label" id="drStreakLabel">Streak: Hari 1</div>
+        <div class="dr-grid" id="drGrid"></div>
+        <button class="dr-claim-btn" id="dailyClaimBtn" onclick="claimDailyReward()">Klaim Hadiah</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- PLAYER PROFILE POPUP -->
+  <div class="overlay" id="profileOverlay">
+    <div class="prf-modal">
+
+      <!-- HEADER CARD -->
+      <div class="prf-header">
+        <div class="prf-banner" id="prfBanner"></div>
+        <div class="prf-avatar-row">
+          <div class="prf-avatar-wrap">
+            <div class="prf-avatar" id="prfAvatar">
+              <img id="prfAvatarImg" src="" alt="" style="display:none">
+              <span class="prf-avatar-ph" id="prfAvatarPh">?</span>
+              <div class="prf-avatar-frame" id="prfAvatarFrame"></div>
+            </div>
+          </div>
+          <div class="prf-header-info">
+            <div class="prf-username" id="profileName">Guest</div>
+            <div class="prf-level" id="prfLevel">Lv. 1</div>
+          </div>
+          <div class="prf-close" onclick="closeProfile()">X</div>
+        </div>
+
+        <!-- TAB ROW -->
+        <div class="prf-tabs">
+          <button class="prf-tab active" data-tab="identity" onclick="prfSwitchTab(this)">Identity</button>
+          <button class="prf-tab" data-tab="statistik" onclick="prfSwitchTab(this)">Statistik</button>
+          <button class="prf-tab" data-tab="settings" onclick="prfSwitchTab(this)">Settings</button>
+        </div>
+      </div>
+
+      <!-- TAB CONTENTS -->
+      <div class="prf-body">
+
+        <!-- ── IDENTITY ── -->
+        <div class="prf-panel active" id="prfTab-identity">
+
+          <div class="prf-section-title">Foto Profil</div>
+          <div class="prf-avatar-edit-row">
+            <div class="prf-avatar-preview" id="prfAvatarPreview">
+              <img id="prfAvatarPreviewImg" src="" alt="" style="display:none">
+              <span id="prfAvatarPreviewPh">?</span>
+            </div>
+            <div class="prf-avatar-edit-actions">
+              <label class="prf-upload-btn" for="prfAvatarInput">Upload Foto</label>
+              <input type="file" id="prfAvatarInput" accept="image/*" style="display:none"
+                onchange="prfUploadAvatar(this)">
+              <button class="prf-ghost-btn" onclick="prfRemoveAvatar()">Hapus Foto</button>
+            </div>
+          </div>
+
+          <div class="prf-section-title">Username</div>
+          <div class="prf-input-row">
+            <input type="text" id="prfUsernameInput" class="prf-input" placeholder="Username kamu" maxlength="20">
+            <button class="prf-save-btn" onclick="prfSaveUsername()">Simpan</button>
+          </div>
+
+          <div class="prf-section-title">Frame Profil</div>
+          <div class="prf-frame-grid" id="prfFrameGrid"></div>
+
+          <div class="prf-section-title">Banner Profil</div>
+          <div class="prf-banner-grid" id="prfBannerGrid"></div>
+
+        </div>
+
+        <!-- ── STATISTIK ── -->
+        <div class="prf-panel" id="prfTab-statistik">
+
+          <div class="prf-section-title">Rarity Terkumpul</div>
+          <div class="prf-stat-grid">
+            <div class="prf-stat-card">
+              <div class="prf-stat-label">Total Rolls</div>
+              <div class="prf-stat-val" id="profileRolls">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-common">
+              <div class="prf-stat-label">Common</div>
+              <div class="prf-stat-val" id="profileCommon">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-uncommon">
+              <div class="prf-stat-label">Uncommon</div>
+              <div class="prf-stat-val" id="profileUncommon">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-rare">
+              <div class="prf-stat-label">Rare</div>
+              <div class="prf-stat-val" id="profileRare">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-epic">
+              <div class="prf-stat-label">Epic</div>
+              <div class="prf-stat-val" id="profileEpic">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-legend">
+              <div class="prf-stat-label">Legend</div>
+              <div class="prf-stat-val" id="profileLegendary">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-mythical">
+              <div class="prf-stat-label">Mythical</div>
+              <div class="prf-stat-val" id="profileMythical">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-prismatic">
+              <div class="prf-stat-label">Prismatic</div>
+              <div class="prf-stat-val" id="profilePrismatic">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-secret">
+              <div class="prf-stat-label">Secret</div>
+              <div class="prf-stat-val" id="profileSecret">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-edits">
+              <div class="prf-stat-label">EdiTz</div>
+              <div class="prf-stat-val" id="profileEdits">0</div>
+            </div>
+          </div>
+
+          <div class="prf-section-title">Ekonomi</div>
+          <div class="prf-stat-grid prf-stat-grid-2">
+            <div class="prf-stat-card prf-stat-coins">
+              <div class="prf-stat-label">Coins Saat Ini</div>
+              <div class="prf-stat-val" id="profileCoins">0</div>
+            </div>
+            <div class="prf-stat-card prf-stat-sold">
+              <div class="prf-stat-label">Item Terjual</div>
+              <div class="prf-stat-val" id="profileSold">0</div>
+            </div>
+          </div>
+
+          <div class="prf-section-title">Achievements</div>
+          <div id="profileAchievements" class="badge-grid"></div>
+
+        </div>
+
+        <!-- ── SETTINGS ── -->
+        <div class="prf-panel" id="prfTab-settings">
+
+          <div class="prf-section-title">Audio</div>
+          <div class="prf-settings-grid">
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Musik Latar</span>
+              <label class="prf-toggle"><input type="checkbox" id="stgMusic"
+                  onchange="prfApplySetting('music',this.checked)"><span class="prf-toggle-track"></span></label>
+            </div>
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Efek Suara</span>
+              <label class="prf-toggle"><input type="checkbox" id="stgSfx"
+                  onchange="prfApplySetting('sfx',this.checked)"><span class="prf-toggle-track"></span></label>
+            </div>
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Volume</span>
+              <input type="range" id="stgVolume" min="0" max="100" step="1" class="prf-slider"
+                oninput="prfApplySetting('volume',this.value)">
+              <span class="prf-slider-val" id="stgVolumeVal">80</span>
+            </div>
+          </div>
+
+          <div class="prf-section-title">Visual</div>
+          <div class="prf-settings-grid">
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Bintang Jatuh</span>
+              <label class="prf-toggle"><input type="checkbox" id="stgStars"
+                  onchange="prfApplySetting('stars',this.checked)"><span class="prf-toggle-track"></span></label>
+            </div>
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Animasi Rarity</span>
+              <label class="prf-toggle"><input type="checkbox" id="stgAnim"
+                  onchange="prfApplySetting('anim',this.checked)"><span class="prf-toggle-track"></span></label>
+            </div>
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Video Cutscene</span>
+              <label class="prf-toggle"><input type="checkbox" id="stgVideo"
+                  onchange="prfApplySetting('video',this.checked)"><span class="prf-toggle-track"></span></label>
+            </div>
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Partikel Efek</span>
+              <label class="prf-toggle"><input type="checkbox" id="stgParticle"
+                  onchange="prfApplySetting('particle',this.checked)"><span class="prf-toggle-track"></span></label>
+            </div>
+          </div>
+
+          <div class="prf-section-title">Performa</div>
+          <div class="prf-settings-grid">
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Mode Hemat Baterai</span>
+              <label class="prf-toggle"><input type="checkbox" id="stgBattery"
+                  onchange="prfApplySetting('battery',this.checked)"><span class="prf-toggle-track"></span></label>
+            </div>
+            <div class="prf-setting-row">
+              <span class="prf-setting-label">Resolusi Gambar</span>
+              <select id="stgQuality" class="prf-select" onchange="prfApplySetting('quality',this.value)">
+                <option value="high">Tinggi</option>
+                <option value="medium">Sedang</option>
+                <option value="low">Rendah</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="prf-section-title">⌨️ Hotkeys <span class="prf-hotkey-pc-badge">PC Only</span></div>
+          <div class="prf-hotkey-grid">
+            <div class="prf-hotkey-row"><kbd>R</kbd> / <kbd>Space</kbd><span>Roll</span></div>
+            <div class="prf-hotkey-row"><kbd>I</kbd><span>Inventory</span></div>
+            <div class="prf-hotkey-row"><kbd>S</kbd><span>Store</span></div>
+            <div class="prf-hotkey-row"><kbd>Q</kbd><span>Quest</span></div>
+            <div class="prf-hotkey-row"><kbd>P</kbd><span>Profile</span></div>
+            <div class="prf-hotkey-row"><kbd>U</kbd><span>Update Log</span></div>
+            <div class="prf-hotkey-row"><kbd>Esc</kbd><span>Tutup semua</span></div>
+          </div>
+
+          <div class="prf-settings-footer">
+            <button class="prf-danger-btn" onclick="prfResetSettings()">Reset ke Default</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- USERNAME POPUP -->
+  <div class="overlay" id="usernameOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">👤 Masukkan Username</div>
+      </div>
+      <div style="padding:20px; text-align:center;">
+        <input type="text" id="usernameInput" placeholder="Username kamu"
+          style="padding:8px 12px; border-radius:6px; font-size:12px; width:80%;">
+        <div style="margin-top:14px;">
+          <button class="pill" onclick="saveUsername()">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="overlay" id="questOverlay">
+    <div class="modal" id="questModal">
+      <div class="modal-header">
+        <div class="modal-title">📜 Quest & Achievements</div>
+        <div class="close-x" onclick="closeQuestOverlay()">✕</div>
+      </div>
+      <!-- Tab bar -->
+      <div class="quest-tab-bar">
+        <button class="quest-tab-pill active" id="qtab-quest" onclick="switchQuestTab('quest')">⚔️ Quest</button>
+        <button class="quest-tab-pill" id="qtab-achievement" onclick="switchQuestTab('achievement')">🏆
+          Achievements</button>
+      </div>
+      <!-- Content -->
+      <div id="questTab" class="quest-scroll-area"></div>
+      <div id="achievementTab" class="quest-scroll-area hidden"></div>
+    </div>
+  </div>
+
+  <!-- Spawn background bintang jatuh -->
+  <script>
+    (function () {
+      const starsEl = document.getElementById("bgStars");
+      for (let i = 0; i < 200; i++) {
+        const s = document.createElement("div");
+        s.className = "bg-star-dot";
+        s.style.left = Math.random() * 100 + "%";
+        s.style.top = Math.random() * 100 + "%";
+        s.style.animationDelay = Math.random() * 4 + "s";
+        s.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        starsEl.appendChild(s);
+      }
+      const nightEl = document.getElementById("bgNight");
+      const colors = ["", "blue", "purple", "gold"];
+      for (let i = 0; i < 50; i++) {
+        const ss = document.createElement("div");
+        ss.className = "bg-shooting-star";
+        if (Math.random() > 0.4) {
+          const c = colors[Math.floor(Math.random() * colors.length)];
+          if (c) ss.classList.add(c);
+        }
+        ss.style.top = (Math.random() * 100 - 50) + "%";
+        ss.style.left = (Math.random() * 100 - 50) + "%";
+        ss.style.animationDelay = (Math.random() * 5) + "s";
+        ss.style.animationDuration = (Math.random() * 2 + 3) + "s";
+        nightEl.appendChild(ss);
+      }
+    })();
+  </script>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
